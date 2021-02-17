@@ -113,7 +113,7 @@ class ExperimentSemSeg(ExperimentBase):
 				0,
 			)
 
-	def eval_batch_log(self, frame, fid, pred_prob, **_):
+	def eval_batch_log(self, frame, fid, **_):
 		if fid in self.frames_to_log:
 			frame.apply(self.tr_postprocess_log)
 
@@ -244,7 +244,10 @@ class ExpSemSegPSP(ExperimentSemSeg):
 
 	def setup_dset(self, dset):
 		dset.discover()
-		dset.load_class_statistics()
+		try:
+			dset.load_class_statistics()
+		except Exception as e:
+			print('Failed to read class statistics for', dset, ':', e)
 
 	def init_default_datasets(self, b_threaded=False):
 		dset_train = DatasetCityscapesSmall(split='train', b_cache=b_threaded)
